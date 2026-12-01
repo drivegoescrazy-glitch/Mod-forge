@@ -21,6 +21,7 @@ a Gradle wrapper — all without leaving the game.
 | `INSTALL.md` | Installation and first steps. |
 | `BUILD.md` | Building the mod from source. |
 | `FEATURES.md` | How each feature works. |
+| `screenshots/item-editor.png` | The item editor captured from a real game client. |
 | `LIMITATIONS.md` | Exactly what does not work yet. |
 | `VERIFICATION.md` | What was actually tested, with commands and results. |
 
@@ -50,6 +51,8 @@ The studio writes its work to `config/modforgestudio/` and generates a companion
 ## Honest status
 
 Everything listed in `VERIFICATION.md` was run for real. The graphical interface compiles and is
-wired to the same code paths as the commands, but this environment has no display or GPU, so the
-screens, the pixel canvas and texture reloading in a rendered client were **not** visually tested.
-See `LIMITATIONS.md` before relying on the UI.
+wired to the same code paths as the commands. A real 1.21.2/NeoForge client was later run against a
+headless X server with Mesa's software rasterizer and the **Items** section was rendered and
+screenshotted in a connected world (`screenshots/item-editor.png`); that run found and fixed two
+layout defects. The other sections — Texture (pixel canvas), Code, Build, Projects, Settings — were
+still **not** seen on screen. See `LIMITATIONS.md` before relying on the UI.
