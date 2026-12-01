@@ -1,0 +1,8 @@
+.tools/
+.api/
+build/
+.gradle/
+*.log
+.gradle-local/
+release/**/build/
+run/
