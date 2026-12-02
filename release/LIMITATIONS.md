@@ -13,13 +13,18 @@ GUI but is not a normal graphics stack. What that covered and what it did not:
   defects showed up this way — the “Display name” label collided with the “live slot: … | layers: …”
   line, and the form overflowed the window at GUI scale 3 (the auto scale chosen at 1280×800) — the
   first is fixed in this build, the second is worked around by using scale 2 or a larger window.
-- **Not seen:** the Overview, Texture, Code, Build, Projects and Settings sections, the pixel
-  canvas and brush behaviour, GUI scale 1/4/auto layouts, and the resource reload after Apply.
-  Everything compiles and every control calls the same model methods that were verified from the
-  console, but a rendering or layout bug in those places remains possible.
-- The client-side apply path (resource pack write, `options.resourcePacks`,
-  `reloadResourcePacks`) is implemented against the 1.21.2 API but was not exercised with a client
-  attached; the server side of apply was verified with a live player connected.
+- **Seen (1.0.1):** the Overview section (project fields, the Save/Apply/Export/Open buttons) and
+  the Build section (the buttons, paths, build state and log panel). Apply was pressed for real and
+  the item texture in the hotbar changed from the jar's placeholder to the authored image
+  (`screenshots/item-texture-before.png` before, `screenshots/item-texture-after-apply.png` after).
+- **Not seen:** the Texture (pixel canvas), Code, Projects and Settings sections, brush behaviour,
+  GUI scale 1/4/auto layouts, and the Export/Build buttons being pressed on screen (the export and
+  Gradle build behind them were driven from the console instead). Everything compiles and every
+  control calls the same model methods that were verified from the console, but a rendering or
+  layout bug in those places remains possible.
+- The client-side apply path (resource-pack write, repository reload, selection, reload of
+  resources) is exercised in a real client as described above. It has not been tried with a second
+  client connected, and it still only affects the machine that pressed Apply.
 
 ## Live items are limited to 80 per applied project
 

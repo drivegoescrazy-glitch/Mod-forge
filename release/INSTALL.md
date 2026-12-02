@@ -14,7 +14,7 @@
 1. Install Minecraft 1.21.2 through the official launcher.
 2. Download the **NeoForge 21.2.1-beta** installer for 1.21.2 from `https://neoforged.net/` and run it.
 3. Open your Minecraft folder (`%appdata%\.minecraft` on Windows, `~/.minecraft` on macOS/Linux).
-4. Create the `mods` folder if it does not exist and copy `modforgestudio-1.0.0.jar` into it.
+4. Create the `mods` folder if it does not exist and copy `modforgestudio-1.0.1.jar` into it.
 5. Start the NeoForge profile. The main menu should show *Mod Forge Studio* in the mod list.
 
 ## First run

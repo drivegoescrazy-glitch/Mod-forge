@@ -6,7 +6,7 @@ and export a buildable standalone NeoForge project — inside the game.
 
 The compiled mod, its source, a demo project and the documentation are in [`release/`](release/):
 
-- `release/modforgestudio-1.0.0.jar` — installable mod
+- `release/modforgestudio-1.0.1.jar` — installable mod
 - `release/source/` — full source tree with Gradle wrapper
 - `release/demo-project/` — a real project, its exported standalone mod and the jar built from it
 - `release/README.md`, `INSTALL.md`, `BUILD.md`, `FEATURES.md`, `LIMITATIONS.md`, `VERIFICATION.md`

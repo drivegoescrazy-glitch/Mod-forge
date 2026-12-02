@@ -1,6 +1,6 @@
 .tools/
 .api/
-build/
+/build/
 .gradle/
 *.log
 .gradle-local/

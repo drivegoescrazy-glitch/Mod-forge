@@ -12,6 +12,7 @@ import com.modforge.studio.core.TextureOps;
 import com.modforge.studio.items.ModItems;
 import com.modforge.studio.net.ApplyProjectPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.packs.repository.PackRepository;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.imageio.ImageIO;
@@ -19,6 +20,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -225,19 +227,62 @@ public final class ClientStudio {
             return "Apply failed while writing textures: " + e.getMessage();
         }
 
-        String packId = "file/modforge_studio";
-        if (!mc.options.resourcePacks.contains(packId)) {
-            mc.options.resourcePacks.add(packId);
+        String packId = enableResourcePack(mc);
+        if (packId == null) {
+            return "Wrote textures to " + StudioPaths.resourcePack()
+                    + " but the game did not list that pack; restart the game and press Apply again";
         }
-        mc.options.save();
-        mc.reloadResourcePacks();
 
         if (mc.getConnection() != null) {
             PacketDistributor.sendToServer(new ApplyProjectPayload(Json.write(p)));
         }
         int applied = Math.min(p.getItems().size(), ModItems.POOL_SIZE);
-        status = "Applied " + applied + " item(s) and reloaded textures";
+        status = "Applied " + applied + " item(s); pack " + packId + " active";
         return status;
+    }
+
+    /**
+     * Makes the generated pack active. The pack folder is written while the game runs, so the pack
+     * repository has to be reloaded before it knows the folder exists; without that the pack is
+     * never listed, never selected, and item textures keep showing whatever the jar shipped.
+     *
+     * @return the pack id that is now selected, or {@code null} if the repository cannot see it
+     */
+    private static String enableResourcePack(Minecraft mc) {
+        PackRepository repository = mc.getResourcePackRepository();
+        repository.reload();
+
+        String packId = findPackId(repository);
+        if (packId == null) {
+            ModForgeStudio.LOG.warn("Generated resource pack at {} is not in the pack repository; available: {}",
+                    StudioPaths.resourcePack(), repository.getAvailableIds());
+            return null;
+        }
+
+        List<String> selected = new ArrayList<>(repository.getSelectedIds());
+        if (!selected.contains(packId)) {
+            selected.add(packId);
+            repository.setSelected(selected);
+        }
+        // Persists the selection to options.txt and reloads resources when the selection changed.
+        mc.options.updateResourcePacks(repository);
+        mc.reloadResourcePacks();
+        return packId;
+    }
+
+    private static String findPackId(PackRepository repository) {
+        String expected = "file/" + StudioPaths.resourcePack().getFileName();
+        String suffix = "/" + StudioPaths.resourcePack().getFileName();
+        String fallback = null;
+        for (String id : repository.getAvailableIds()) {
+            if (id.equals(expected)) {
+                return id;
+            }
+            if (fallback == null && id.endsWith(suffix)) {
+                fallback = id;
+            }
+        }
+        return fallback;
     }
 
     /** Writes pack.mcmeta and one texture per item; unused slot textures are removed. */

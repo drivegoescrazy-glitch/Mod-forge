@@ -17,7 +17,7 @@ cd source
 gradlew.bat build         # Windows
 ```
 
-The jar is written to `source/build/libs/modforgestudio-1.0.0.jar`.
+The jar is written to `source/build/libs/modforgestudio-1.0.1.jar`.
 
 The build shades the Mozilla Rhino scripting runtime into the jar (`org.mozilla:rhino:1.7.15`), so the
 released mod has no extra mod dependencies.

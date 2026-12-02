@@ -197,12 +197,63 @@ drawn on the section heading row, and the re-captured screenshot shows both line
 window was 1280×800 with `guiScale: 2`; at the automatic scale for that resolution (3) the form
 extends past the right edge, which is recorded in `LIMITATIONS.md`.
 
+## 10. Custom textures on live items, in a real client (1.0.1)
+
+Reported bug: a painted texture never showed up on the item; the item kept the placeholder texture
+shipped in the jar. The cause was in the client apply path, not in the textures: `Apply to world`
+wrote `resourcepacks/modforge_studio` and added `file/modforge_studio` to `options.resourcePacks`,
+but the game had scanned its resource-pack folder at startup, before that folder existed. The pack
+was therefore never in the `PackRepository`, so it could never be selected or loaded. The 1.0.0
+`LIMITATIONS.md` records that this path had never been exercised with a client attached.
+
+The fix reloads the pack repository before selecting the pack, resolves the pack id from the
+repository instead of assuming it, selects it, lets `Options.updateResourcePacks` persist the choice,
+and reloads resources.
+
+Test: the dedicated server from section 2 plus a real client in the same headless X server / Mesa
+llvmpipe setup as section 9 (`GL version 4.5 (Core Profile) Mesa 25.2.8`), joined to `127.0.0.1`.
+
+The demo project was already applied on the server, so `dynamic_0` is the `ruby` item:
+
+```
+> execute as ShotDev run modforge give ruby 1
+Gave 1x Ruby (ruby on slot 0).
+```
+
+Before Apply, the hotbar shows the grey placeholder square from the jar and `options.txt` reads:
+
+```
+resourcePacks:[]
+```
+
+(image: `screenshots/item-texture-before.png`)
+
+Pressing **M**, opening **Overview** and clicking **Apply to world** produced, in the same session:
+
+```
+$ grep ^resourcePacks options.txt
+resourcePacks:["vanilla","mod_resources","file/modforge_studio"]
+
+[Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla,
+  mod_resources, mod/demoforge, mod/modforgestudio, mod/neoforge, file/modforge_studio
+```
+
+After closing the screen, the same hotbar slot shows the authored red-and-yellow texture instead of
+the placeholder: `screenshots/item-texture-after-apply.png`. The pack files written are
+`resourcepacks/modforge_studio/pack.mcmeta` and
+`resourcepacks/modforge_studio/assets/modforgestudio/textures/item/dynamic_0..2.png`.
+
+This run also put the Overview and Build sections on screen for the first time. The window was
+captured with `xwd`, and the clicks were real `xdotool` clicks on the studio's own buttons.
+
 ## Not tested
 
-- **Every other GUI section.** Overview, Texture, Code, Build, Projects and Settings, the pixel
-  canvas, other GUI scales and the in-client resource reload were not observed. See
-  `LIMITATIONS.md`.
-- **Giving items to a player** (`/modforge give`): there was no connected player. The stack factory
-  it uses is the same one exercised by the summon test above.
-- **The Build screen's live log**: the out-of-process Gradle runner was exercised from the command
-  line and by `/modforge build`'s job plumbing, but its scrolling panel was never rendered.
+- **The remaining GUI sections.** Texture (pixel canvas), Code, Projects and Settings, brush
+  behaviour and GUI scales other than 2 were not observed. Overview, Build and the in-client
+  resource reload were observed in the 1.0.1 run (section 10). See `LIMITATIONS.md`.
+- **The Export and Build buttons on screen.** `/modforge give` was exercised with a real player in
+  section 10, but the Build section's Export/Build buttons were not pressed; the generator and the
+  Gradle runner behind them were driven from the console (sections 6 and 7).
+- **The Build screen's live log with a running build**: the out-of-process Gradle runner was
+  exercised from the command line and by `/modforge build`'s job plumbing, but no build was started
+  while the log panel was on screen.

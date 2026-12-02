@@ -811,7 +811,7 @@ public class StudioScreen extends Screen {
                 if (def != null) {
                     int fx = x + 192;
                     graphics.drawString(font, "live slot: dynamic_" + ClientStudio.selectedSlot()
-                            + "  |  layers: " + def.getLayers().size(), fx, y + 4, Theme.MUTED, false);
+                            + "  |  layers: " + def.getLayers().size(), fx, y - 12, Theme.MUTED, false);
                 }
             }
             case TEXTURE -> {
